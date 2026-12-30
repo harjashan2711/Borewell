@@ -1,0 +1,235 @@
+/* Start, result, guess and comparison screens. Colours and buttons come from src/styles.css. */
+
+.bw h1 {
+  font: 400 26px/1.15 'Yatra One', serif;
+}
+/* Focus moves here for screen readers; a heading is not something to press. */
+.bw h1:focus { outline: none; }
+.bw-dock h2,
+.bw-future h2 {
+  font: 400 23px/1.2 'Yatra One', serif;
+}
+.bw-dock > h2,
+.bw-dock > div > h2 { color: #fff3d1; }
+.bw .bw-small { color: #ffdcc0; font-size: 14px; }
+
+/* Start */
+.bw-cover {
+  padding: 14px 24px 12px;
+  text-align: center;
+}
+.bw-cover::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 3px;
+  border-bottom: 2px solid var(--ink);
+}
+.bw .bw-cover h1 { font-size: clamp(34px, 6vw, 72px); line-height: 1; color: #a3182b; }
+.bw-cover p { margin-top: 5px; font-weight: 600; font-size: clamp(17px, 1.8vw, 22px); }
+.bw-invite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: 16px 48px;
+  padding-top: 26px;
+  color: #fff3d1;
+}
+.bw-invite h2 { font-size: 27px; text-wrap: balance; }
+.bw .bw-invite > div:first-child p { margin-top: 6px; font-size: 18px; }
+.bw .bw-invite button.bw-primary { min-height: 68px; font-size: 32px; }
+.bw .bw-invite .bw-small { margin-top: 8px; text-align: center; }
+
+/* Title plate */
+.bw-plate { padding-top: 8px; }
+.bw-plate > h1,
+.bw-plate > p { padding-inline: 24px; }
+.bw-plate > p { padding-bottom: 8px; font-size: 18px; }
+.bw .bw-totals {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 6px;
+  border-top: 5px double var(--ink);
+}
+.bw-totals div { min-width: 0; padding: 4px 24px 6px; }
+.bw-totals div + div { border-left: 1.5px solid var(--ink); }
+.bw-totals dt { font-size: 15px; font-weight: 600; }
+.bw .bw-totals dd { font-size: 21px; font-weight: 800; line-height: 1.2; }
+.bw-totals .is-bad dd { color: #b3170f; }
+
+/* Rules, as paper notices */
+.bw-decide { display: grid; gap: 12px; padding-top: 22px; }
+.bw-notices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.bw-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 9px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.25;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgb(59 16 30 / 0.55);
+}
+.bw-notice strong { display: block; font: 400 20px/1.15 'Yatra One', serif; }
+.bw-notice:has(:checked) { background: var(--marigold); }
+.bw-notice:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+.bw-notice input {
+  appearance: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--ink);
+  background: #fff;
+  cursor: pointer;
+}
+.bw .bw-notice input:focus-visible { outline: none; }
+.bw-notice input:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13l5 6L20 4' fill='none' stroke='%23a3182b' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.bw-choices { display: flex; flex-wrap: wrap; gap: 12px; }
+.bw .bw-choices .bw-primary { flex: 0 1 340px; width: auto; }
+.bw button.bw-plain {
+  padding: 8px 20px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  font-weight: 800;
+}
+.bw button.bw-plain:hover { background: #fff; }
+
+/* Sliders */
+.bw input[type='range'] {
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  cursor: pointer;
+  background: linear-gradient(90deg, #1768ab var(--done), var(--paper) var(--done)) center / 100% 12px no-repeat;
+}
+.bw input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 36px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--marigold);
+}
+.bw input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 32px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--marigold);
+}
+
+/* Guess */
+.bw-guess {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: center;
+  gap: 12px 40px;
+  padding-top: 24px;
+  color: #fff3d1;
+  font-size: 18px;
+}
+.bw-guess p { font-weight: 600; }
+
+/* Two futures */
+body:has(.bw-compare) { background: #a3182b; }
+.bw-compare {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+.bw-verdict { min-height: 106px; padding: 10px 24px; border-bottom: 5px double var(--ink); font-size: 18px; }
+.bw-verdict p:first-child { font-weight: 600; }
+.bw-futures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; }
+.bw-future {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  min-width: 0;
+}
+.bw-futures { grid-template-rows: auto minmax(250px, 1fr) auto; }
+.bw-future + .bw-future { border-left: 2px solid var(--ink); }
+.bw-future header { padding: 6px 24px; border-bottom: 2px solid var(--ink); }
+.bw-future + .bw-future header { background: var(--marigold); }
+.bw-future header p { font-size: 16px; line-height: 1.25; }
+.bw .bw-future .bw-totals { margin: 0; border-top: 2px solid var(--ink); }
+.bw .bw-future .bw-totals div { padding-inline: 14px 8px; }
+.bw .bw-future .bw-totals div:first-child { padding-left: 24px; }
+.bw-timeline {
+  display: grid;
+  grid-template-columns: 140px 1fr 108px;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 24px;
+  border-top: 2px solid var(--ink);
+}
+.bw-timeline input[type='range'] { background-image: linear-gradient(90deg, #1768ab var(--done), #d9c391 var(--done)); }
+.bw .bw-timeline input:focus-visible,
+.bw .bw-timeline button:focus-visible { outline-color: #1768ab; }
+.bw-timeline .bw-plain { padding-inline: 8px; }
+.bw-timeline output { font: 400 20px/1 'Yatra One', serif; text-align: right; white-space: nowrap; }
+
+@media (min-width: 1001px) {
+  /* Keeps the whole comparison on one laptop screen */
+  .bw-compare .bw-decide { grid-template-columns: minmax(0, 1fr) 260px; }
+  .bw-compare .bw-decide .bw-small { grid-area: 1 / 2; align-self: center; text-align: right; }
+  .bw .bw-compare .bw-choices .bw-primary { flex: 1; }
+}
+@media (max-width: 1000px) {
+  .bw-future .bw-totals { grid-template-columns: 1fr 1fr; }
+  .bw-future .bw-totals div:nth-child(3) { border-left: 0; }
+  .bw-future .bw-totals div:nth-child(n + 3) { border-top: 1.5px solid var(--ink); }
+}
+@media (max-width: 700px) {
+  .bw h1 { font-size: 22px; }
+  .bw-dock h2 { font-size: 19px; }
+  .bw-cover { padding: 12px 12px 12px; }
+  .bw-invite,
+  .bw-guess { grid-template-columns: 1fr; padding-top: 20px; }
+  .bw-invite h2 { font-size: 22px; }
+  .bw .bw-invite > div:first-child p { font-size: 16px; line-height: 1.3; }
+  .bw-plate > h1,
+  .bw-plate > p { padding-inline: 12px; }
+  .bw-plate > p { font-size: 16px; line-height: 1.25; }
+  .bw .bw-totals dt { font-size: 13px; line-height: 1.2; }
+  .bw .bw-totals dd { font-size: 16px; }
+  .bw-plate .bw-totals div { padding: 3px 4px 4px 8px; }
+  .bw-decide { gap: 9px; padding-top: 18px; }
+  .bw-notices { grid-template-columns: 1fr; gap: 8px; }
+  .bw-notice { min-height: 46px; padding: 5px 12px; font-size: 15px; line-height: 1.2; }
+  .bw-notice strong { font-size: 17px; }
+  .bw-notice input { width: 24px; height: 24px; }
+  .bw-choices { gap: 8px; }
+  .bw .bw-choices .bw-primary { flex: 1.6; padding-inline: 8px; font-size: 19px; }
+  .bw .bw-choices .bw-plain { flex: 1; padding-inline: 6px; font-size: 15px; }
+  .bw .bw-small { font-size: 13px; }
+  .bw-verdict { min-height: 118px; padding: 8px 12px; font-size: 15.5px; line-height: 1.3; }
+  .bw-future h2 { font-size: 17px; }
+  .bw-future header { padding: 5px 8px; }
+  .bw-future header p { font-size: 13.5px; }
+  .bw .bw-future .bw-totals { grid-template-columns: 1fr; }
+  .bw .bw-future .bw-totals div,
+  .bw .bw-future .bw-totals div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    padding: 2px 8px;
+    border: 0;
+  }
+  .bw .bw-future .bw-totals dd { font-size: 15px; text-align: right; }
+  .bw-timeline { grid-template-columns: 108px 1fr 80px; gap: 10px; padding: 4px 10px; }
+  .bw-timeline .bw-plain { font-size: 15px; }
+  .bw-timeline output { font-size: 16px; }
+}
