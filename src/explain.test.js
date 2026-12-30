@@ -2,7 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CANAL_RECHARGE, CROPS, MIN_DEPTH, NO_RULES, RECHARGE, createState, step } from './logic.js'
 import { replay } from './bots.js'
-import { balance, capitalise, cropDrop, explainSeason, gain, round, skippedDrills } from './explain.js'
+import {
+  LITTLE_HELP,
+  balance,
+  capitalise,
+  compareSentence,
+  cropDrop,
+  drillingLine,
+  explainSeason,
+  gain,
+  guessSentence,
+  round,
+  skippedDrills,
+} from './explain.js'
 
 const ALL_RULES = { canal: true, lateSowing: true, cropSwitch: true }
 const all = (crop, drill = false) => Array(4).fill({ crop, drill })
@@ -105,4 +117,108 @@ test('money is shown as whole numbers, balances rounded down', () => {
 test('crop names start with a capital letter', () => {
   assert.deepEqual(Object.keys(CROPS).map(capitalise), ['Paddy', 'Maize', 'Pulses'])
   assert.equal(capitalise(''), '')
+})
+
+// A final state with only what the comparison reads.
+const ended = (waterDepth, dryWells) => ({
+  waterDepth,
+  farmers: [0, 1, 2, 3].map((i) => ({ dry: i < dryWells })),
+})
+
+test('the comparison says how much higher the water ended and that no wells went dry', () => {
+  assert.equal(
+    compareSentence(ended(49, 2), ended(34, 0)),
+    'Same choices from you. The water ended 15 m higher and no wells went dry.',
+  )
+})
+
+test('the comparison does not oversell a small help or wells that still went dry', () => {
+  assert.ok(LITTLE_HELP > 2 && LITTLE_HELP <= 3)
+  assert.equal(
+    compareSentence(ended(49, 2), ended(47, 2)),
+    'Same choices from you. The rules helped only a little: the water ended 2 m higher and two wells still went dry, the same as without rules.',
+  )
+  assert.equal(
+    compareSentence(ended(49, 3), ended(40, 1)),
+    'Same choices from you. The water ended 9 m higher and one well still went dry, down from three.',
+  )
+  // Exactly at the limit counts as a real difference.
+  assert.match(compareSentence(ended(33, 0), ended(30, 0)), /ended 3 m higher/)
+  assert.doesNotMatch(compareSentence(ended(33, 0), ended(30, 0)), /only a little/)
+})
+
+test('the comparison is honest when nothing changes or the rules make it worse', () => {
+  assert.equal(
+    compareSentence(ended(30, 1), ended(30, 1)),
+    'Same choices from you. The water ended at the same depth. One well still went dry, the same as without rules.',
+  )
+  assert.equal(
+    compareSentence(ended(30, 0), ended(20, 0)),
+    'Same choices from you. The water ended 10 m higher and no wells went dry in either future.',
+  )
+  assert.equal(
+    compareSentence(ended(30, 0), ended(33, 2)),
+    'Same choices from you. The rules made it worse: the water ended 3 m lower and two wells went dry, none without rules.',
+  )
+  assert.match(compareSentence(ended(30, 2), ended(33, 3)), /three wells went dry, up from two/)
+})
+
+test('the comparison sentence matches real matches under every rule combination', () => {
+  const kinds = ['paddy', 'maize', 'pulses']
+  const plans = [
+    Array(10).fill({ crop: 'paddy', drill: false }),
+    Array(10).fill({ crop: 'maize', drill: true }),
+    Array.from({ length: 10 }, (_, i) => ({ crop: kinds[i % 3], drill: i % 2 === 0 })),
+  ]
+  const ruleSets = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => ({
+    canal: !!(n & 1),
+    lateSowing: !!(n & 2),
+    cropSwitch: !!(n & 4),
+  }))
+  for (const moves of plans) {
+    const before = replay(moves, NO_RULES).at(-1)
+    for (const rules of ruleSets) {
+      const after = replay(moves, rules).at(-1)
+      const text = compareSentence(before, after)
+      const diff = round(before.waterDepth - after.waterDepth)
+      const dryBefore = before.farmers.filter((f) => f.dry).length
+      const dryAfter = after.farmers.filter((f) => f.dry).length
+      assert.ok(text.startsWith('Same choices from you. '), text)
+      assert.doesNotMatch(text, /undefined|NaN|null/, text)
+      if (diff > 0) assert.ok(text.includes(`${Math.round(diff * 10) / 10} m higher`), text)
+      if (diff < 0) assert.ok(text.includes('lower'), text)
+      if (diff === 0) assert.ok(text.includes('same depth'), text)
+      if (dryAfter === 0) assert.match(text, /no wells went dry/i)
+      else assert.doesNotMatch(text, /no wells went dry/i, text)
+      if (dryAfter > 0 && dryBefore > 0 && dryAfter === dryBefore) assert.match(text, /still went dry/)
+    }
+  }
+})
+
+test('the guess line gives both numbers and how far off the guess was', () => {
+  assert.equal(guessSentence(45, 34), 'You guessed 45 m. It ended at 34 m. Off by 11 m.')
+  assert.equal(guessSentence(30, 34.45), 'You guessed 30 m. It ended at 34.5 m. Off by 4.5 m.')
+  assert.equal(guessSentence(34, 34), 'You guessed 34 m. It ended at 34 m. Spot on.')
+})
+
+test('drilling is one line, whoever drilled', () => {
+  const season = (drills) => ({
+    farmers: [
+      { name: 'You', drilled: true, wellDepth: 60 },
+      ...['Greedy', 'Careful', 'Copycat'].map((name, i) => ({
+        name,
+        drilled: !!drills[i],
+        wellDepth: drills[i] || 40,
+      })),
+    ],
+  })
+  assert.equal(drillingLine(season([0, 0, 0])), null)
+  assert.equal(drillingLine(season([60, 0, 0])), 'Greedy drilled to 60 m.')
+  assert.equal(drillingLine(season([60, 0, 60])), 'Greedy and Copycat drilled to 60 m.')
+  assert.equal(drillingLine(season([60, 60, 60])), 'Greedy, Careful and Copycat drilled to 60 m.')
+  assert.equal(
+    drillingLine(season([60, 80, 60])),
+    'Greedy drilled to 60 m, Careful to 80 m and Copycat to 60 m.',
+  )
+  assert.equal(drillingLine(season([60, 80, 0])), 'Greedy drilled to 60 m and Careful to 80 m.')
 })

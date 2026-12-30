@@ -86,3 +86,58 @@ export function skippedDrills(before, after) {
     history[i].farmers[0].wellDepth > history[i - 1].farmers[0].wellDepth
   return before.flatMap((_, i) => (i > 0 && drilled(before, i) && !drilled(after, i) ? [i] : []))
 }
+
+// ---- The comparison screen and the drilling line ----
+
+// The rules count as helping "only a little" below this many metres of water.
+export const LITTLE_HELP = 3
+
+// One decimal, going through whole hundredths so 5.85 is always 5.9 and never 5.8.
+const round1 = (n) => Math.round(Math.round(n * 100) / 10) / 10
+const count = (n) => WORDS[n].toLowerCase()
+const wells = (n) => `${count(n)} ${n === 1 ? 'well' : 'wells'}`
+const list = (items) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+
+// before and after are the final states of the same match without and with village rules.
+export function compareSentence(before, after) {
+  const higher = round1(before.waterDepth - after.waterDepth)
+  const dryBefore = before.farmers.filter((f) => f.dry).length
+  const dryAfter = after.farmers.filter((f) => f.dry).length
+
+  let dry
+  if (dryAfter === 0) dry = dryBefore === 0 ? 'no wells went dry in either future' : 'no wells went dry'
+  else if (dryBefore === 0) dry = `${wells(dryAfter)} went dry, none without rules`
+  else if (dryAfter < dryBefore) dry = `${wells(dryAfter)} still went dry, down from ${count(dryBefore)}`
+  else if (dryAfter === dryBefore) dry = `${wells(dryAfter)} still went dry, the same as without rules`
+  else dry = `${wells(dryAfter)} went dry, up from ${count(dryBefore)}`
+
+  const intro = 'Same choices from you.'
+  if (higher === 0) return `${intro} The water ended at the same depth. ${capitalise(dry)}.`
+  const water =
+    higher >= LITTLE_HELP
+      ? `The water ended ${higher} m higher`
+      : higher > 0
+        ? `The rules helped only a little: the water ended ${higher} m higher`
+        : `The rules made it worse: the water ended ${-higher} m lower`
+  return `${intro} ${water} and ${dry}.`
+}
+
+// How close the guess was. ended is the water depth of the future with village rules.
+export function guessSentence(guess, ended) {
+  const off = round1(Math.abs(guess - ended))
+  const result = off === 0 ? 'Spot on.' : `Off by ${off} m.`
+  return `You guessed ${guess} m. It ended at ${round1(ended)} m. ${result}`
+}
+
+// One line for every computer farmer who drilled this season, or null.
+// season is what explainSeason returns; farmer 0 is the player and is not mentioned.
+export function drillingLine(season) {
+  const drilled = season.farmers.filter((f, i) => i > 0 && f.drilled)
+  if (!drilled.length) return null
+  if (drilled.every((f) => f.wellDepth === drilled[0].wellDepth)) {
+    return `${list(drilled.map((f) => f.name))} drilled to ${drilled[0].wellDepth} m.`
+  }
+  const parts = drilled.map((f, i) => `${i === 0 ? `${f.name} drilled` : f.name} to ${f.wellDepth} m`)
+  return `${list(parts)}.`
+}
