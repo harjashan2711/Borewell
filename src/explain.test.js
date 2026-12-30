@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CANAL_RECHARGE, CROPS, MIN_DEPTH, NO_RULES, RECHARGE, createState, step } from './logic.js'
 import { replay } from './bots.js'
-import { cropDrop, explainSeason, round, skippedDrills } from './explain.js'
+import { balance, cropDrop, explainSeason, gain, round, skippedDrills } from './explain.js'
 
 const ALL_RULES = { canal: true, lateSowing: true, cropSwitch: true }
 const all = (crop, drill = false) => Array(4).fill({ crop, drill })
@@ -91,4 +91,13 @@ test('a drill that the new rules could not afford is reported', () => {
   const history = (wells) => wells.map((wellDepth) => ({ farmers: [{ wellDepth }] }))
   assert.deepEqual(skippedDrills(history([40, 40, 60, 60]), history([40, 40, 40, 40])), [2])
   assert.deepEqual(skippedDrills(history([40, 60]), history([40, 60])), [])
+})
+
+test('money is shown as whole numbers, balances rounded down', () => {
+  assert.equal(balance(199.75), 199) // never looks like 200 when Drill cannot be paid for
+  assert.equal(balance(200), 200)
+  assert.equal(balance(0), 0)
+  assert.equal(gain(61.75), 62)
+  assert.equal(gain(90), 90)
+  assert.equal(`${gain(-0.4)}`, '0') // no "-0" on screen
 })

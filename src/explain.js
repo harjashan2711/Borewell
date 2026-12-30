@@ -6,6 +6,13 @@ export const WARN_METRES = 8
 
 export const round = (n) => Math.round(n * 100) / 100
 
+// Money is shown as whole numbers; the game keeps the exact values.
+// A balance is rounded down, so the player never sees more than they have
+// (200 on screen always means Drill can be paid for). A season's earnings
+// are rounded to the nearest whole number.
+export const balance = (money) => Math.floor(money)
+export const gain = (money) => Math.round(money)
+
 // Metres one working well lowers the water in a season.
 export function cropDrop(crop, rules) {
   const saving = rules.lateSowing && crop === 'paddy' ? LATE_SOWING_FACTOR : 1
