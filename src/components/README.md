@@ -3,42 +3,20 @@
 These components only draw what they are given. All numbers come from `src/logic.js`, and the
 season messages come from `src/explain.js`.
 
-## Joining it to App.jsx
+## How the app uses it
 
-`GameScreen` replaces the temporary `Season` component. It uses the same reducer actions.
-This was tested in `App.jsx` with a full 10-season match.
+`App.jsx` keeps Harjashan's reducer unchanged and shows one screen per phase:
 
-```jsx
-import { GameScreen } from './components/index.js'
+| Phase | Screen |
+| --- | --- |
+| start | `src/screens/Start.jsx` |
+| season | `GameScreen` |
+| result, rewind | `src/screens/Result.jsx` (how it ended, and the rule switches) |
+| predict | `src/screens/Predict.jsx` |
+| compare | `src/screens/Result.jsx` (both futures play season by season) |
 
-if (phase === 'season') {
-  return (
-    <GameScreen
-      history={history}
-      crop={game.crop}
-      drill={game.drill}
-      onCrop={(crop) => dispatch({ type: 'pick', crop })}
-      onDrill={() => dispatch({ type: 'drill' })}
-      onNext={(season) => dispatch({ type: 'next', season })}
-      onFinish={() => dispatch({ type: 'finish' })}
-    />
-  )
-}
-```
-
-`Village` can replace the temporary `Picture` on the predict and result screens. It takes the
-same `history` and `guess`, always shows 0 to 70 m, and fills its parent, so give that a height:
-
-```jsx
-import { Village } from './components/index.js'
-
-<div style={{ height: 260 }}>
-  <Village history={after} guess={prediction} compact />
-</div>
-```
-
-`compact` hides the depth scale and name tags, for two villages side by side.
-Styles load by themselves from `src/styles.css`.
+The words are in `src/text.js`. `Village` takes `history` (every state so far) and an optional
+`guess`, always shows 0 to 70 m, and fills its parent. `compact` hides the scale and name tags.
 
 ## Please check, because these touch shared decisions
 

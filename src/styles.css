@@ -266,7 +266,7 @@ body:has(.bw-stage) {
   align-items: center;
   gap: 16px;
 }
-.bw .bw-season:focus:not(:focus-visible) { outline: none; }
+.bw .bw-season:focus { outline: none; }
 .bw .bw-season,
 .bw-depth p:first-child {
   font: 400 25px/1.2 'Yatra One', serif;

@@ -357,7 +357,7 @@ export function createVillage(host, { compact = false, still = false } = {}) {
     const narrow = width < 700
     const heading = host.parentElement.querySelector('.bw-heading')?.offsetHeight ?? 0
     Object.assign(space, compact
-      ? { left: 8, right: 8, top: 8, bottom: 6 }
+      ? { left: 8, right: 8, top: heading + 8, bottom: 6 }
       : { left: narrow ? 50 : 84, right: narrow ? 10 : 40, top: heading + 8, bottom: 6 })
     const roomW = width - space.left - space.right
     const roomH = height - space.top - space.bottom
