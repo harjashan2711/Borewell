@@ -12,7 +12,7 @@
 4. **Result.** Water level, dry wells, village money, your money.
 5. **Rewind.** The player turns on one or more rules, on the result screen.
 6. **Predict.** "Your same choices, new rules. Where will the water end up?" The player's moves are replayed; the computer farmers choose again. The player must move the slider before seeing the answer.
-7. **Compare.** Both futures side by side at the same scale, with the prediction marked. If a saved drill cannot be afforded under the new rules, say so.
+7. **Compare.** Both futures side by side at the same scale, with the prediction marked on the "With village rules" side only (the guess was about that future). If a saved drill cannot be afforded under the new rules, say so.
 8. **Try again.** Change the rules and replay, or start a new match. Changing a rule asks for a new prediction.
 
 ## Showing cause and effect

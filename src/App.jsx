@@ -392,7 +392,7 @@ function Result({ before, after, prediction, rules, onToggle, onReplay, onNewMat
       <Title>{after ? 'Two futures' : `After ${SEASONS} seasons`}</Title>
       <p>{DISCLAIMER}</p>
       <div className={after ? 'futures two' : 'futures'} aria-live="polite">
-        <Summary title="Without rules" history={before} prediction={prediction} width={width} />
+        <Summary title="Without rules" history={before} prediction={null} width={width} />
         {after && (
           <Summary
             title="With village rules"
