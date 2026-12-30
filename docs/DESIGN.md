@@ -7,20 +7,21 @@
 ## Match flow
 
 1. **Start.** Title, one line, Play. The first choice is on screen within 10 seconds. No instruction pages.
-2. **Season 1.** Only the three crop buttons are enabled. Drill appears once the player can afford it or their well has 8 m or less to spare.
-3. **Each season.** Choose a crop, press Next season, watch the water move, read one line saying why.
+2. **Season 1.** Only the three crop buttons are enabled. Drill appears from season 2, once the player can afford it or their well has 8 m or less to spare. If they cannot afford it, it shows switched off with its cost.
+3. **Each season.** Choose a crop, press Next season, watch the water move, read one line saying why. The choice clears after each season. After season 10 the player reads that season before going to the result.
 4. **Result.** Water level, dry wells, village money, your money.
-5. **Rewind.** The player turns on one or more rules.
-6. **Predict.** "Same crops, new rules. Where will the water end up?" The player sets a depth on a slider before seeing the answer.
-7. **Compare.** Both futures side by side at the same scale, with the prediction marked.
-8. **Try again.** Change the rules and replay, or start a new match.
+5. **Rewind.** The player turns on one or more rules, on the result screen.
+6. **Predict.** "Your same choices, new rules. Where will the water end up?" The player's moves are replayed; the computer farmers choose again. The player must move the slider before seeing the answer.
+7. **Compare.** Both futures side by side at the same scale, with the prediction marked. If a saved drill cannot be afforded under the new rules, say so.
+8. **Try again.** Change the rules and replay, or start a new match. Changing a rule asks for a new prediction.
 
 ## Showing cause and effect
 
-- After every season show how much each farmer lowered the water and how much rain put back, so the total adds up. Compute it from `CROPS` and the rules in `src/logic.js`.
+- After every season show how much each farmer lowered the water and how much rain put back, so the total adds up. `src/explain.js` computes it from `CROPS` and the rules in `src/logic.js`. If the water is already at its highest (the minimum depth), show the refill that was lost.
 - One-line reasons use real numbers: "Three farmers grew paddy. The water fell 3.4 m."
-- Show what each crop would earn this season using `earnings()`, and how much water it uses, on its button.
-- Warn before a well goes dry, not after: "Your well has 2 m left."
+- Show what each crop would earn this season using `earnings()`, and how much water it uses, on its button. A dry well shows 0 unless Drill is selected; the player still picks a crop, because Copycat copies it.
+- Warn before a well goes dry, not after, from 8 m to spare: "Your well has 2 m left."
+- Money is game points, not rupees. Show plain numbers labelled "money", with no currency sign.
 - When a computer farmer drills, say so.
 - Do not lecture or tell the player which crop is right. Show results.
 
@@ -42,7 +43,7 @@
 | Water | `#1F6F8B` |
 | Dry well, warnings | `#B3321C` |
 
-Typeface: Mukta, falling back to `system-ui, sans-serif`. Sentence case everywhere. No gradients, glass effects or emoji.
+Typeface: Mukta, falling back to `system-ui, sans-serif`. The temporary screens name Mukta but do not load it. Sentence case everywhere. No gradients, glass effects or emoji.
 
 ## Quality
 
