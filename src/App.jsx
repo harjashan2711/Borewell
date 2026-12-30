@@ -20,9 +20,11 @@ import {
   WARN_METRES,
   balance,
   capitalise,
+  compareSentence,
   cropDrop,
   explainSeason,
   gain,
+  guessSentence,
   round,
   skippedDrills,
 } from './explain.js'
@@ -408,6 +410,12 @@ function Result({ before, after, prediction, rules, onToggle, onReplay, onNewMat
     <main>
       <Title>{after ? 'Two futures' : `After ${SEASONS} seasons`}</Title>
       <p>{DISCLAIMER}</p>
+      {after && (
+        <div aria-live="polite">
+          <p>{compareSentence(before.at(-1), after.at(-1))}</p>
+          {prediction !== null && <p>{guessSentence(prediction, after.at(-1).waterDepth)}</p>}
+        </div>
+      )}
       <div className={after ? 'futures two' : 'futures'} aria-live="polite">
         <Summary title="Without rules" history={before} prediction={null} width={width} />
         {after && (
