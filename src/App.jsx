@@ -22,6 +22,7 @@ import {
   capitalise,
   compareSentence,
   cropDrop,
+  drillingLine,
   explainSeason,
   gain,
   guessSentence,
@@ -218,6 +219,8 @@ const CSS = `
   :focus-visible { outline: 3px solid #1F6F8B; outline-offset: 2px; }
   h1:focus:not(:focus-visible) { outline: none; }
   input[type='range'] { width: 100%; min-height: 44px; }
+  /* Stays on screen when the report above it is long. */
+  button.advance { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 0 0 6px #fff; }
   .crops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .crops button { display: flex; flex-direction: column; align-items: center; }
   .warning { color: #B3321C; font-weight: 700; }
@@ -284,15 +287,7 @@ function Season({ history, crop, drill, dispatch }) {
 
       <div aria-live="polite">
         {last && <p>{last.reason}</p>}
-        {last?.farmers.map(
-          (f, i) =>
-            i > 0 &&
-            f.drilled && (
-              <p key={f.name}>
-                {f.name} drilled to {f.wellDepth} m.
-              </p>
-            ),
-        )}
+        {last && drillingLine(last) && <p>{drillingLine(last)}</p>}
         {warning && <p className="warning">{warning}</p>}
       </div>
 
@@ -327,6 +322,7 @@ function Season({ history, crop, drill, dispatch }) {
       {over ? (
         <button
           type="button"
+          className="advance"
           key="finish"
           // The second click of a double click must not skip the last report.
           onClick={(e) => e.detail <= 1 && dispatch({ type: 'finish' })}
@@ -336,6 +332,7 @@ function Season({ history, crop, drill, dispatch }) {
       ) : (
         <button
           type="button"
+          className="advance"
           key="next"
           aria-disabled={!crop}
           onClick={() => dispatch({ type: 'next', season: state.season })}
