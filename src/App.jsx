@@ -15,7 +15,15 @@ import {
   isOver,
 } from './logic.js'
 import { playSeason, replay } from './bots.js'
-import { WARN_METRES, cropDrop, explainSeason, round, skippedDrills } from './explain.js'
+import {
+  WARN_METRES,
+  balance,
+  cropDrop,
+  explainSeason,
+  gain,
+  round,
+  skippedDrills,
+} from './explain.js'
 
 // Temporary screens until src/components and src/screens are ready.
 
@@ -250,7 +258,7 @@ function Season({ history, crop, drill, dispatch }) {
     <main>
       <Title>{over ? 'The last season is over' : `Season ${state.season} of ${SEASONS}`}</Title>
       <p>
-        Water {state.waterDepth} m down. Your well {you.wellDepth} m. Your money {you.money}.
+        Water {state.waterDepth} m down. Your well {you.wellDepth} m. Your money {balance(you.money)}.
       </p>
       <Picture history={history} />
 
@@ -278,7 +286,7 @@ function Season({ history, crop, drill, dispatch }) {
               onClick={() => dispatch({ type: 'pick', crop: name })}
             >
               <strong>{name}</strong>
-              <span>money {working ? earnings(name, state.waterDepth, state.rules) : 0}</span>
+              <span>money {working ? gain(earnings(name, state.waterDepth, state.rules)) : 0}</span>
               <span>water {working ? cropDrop(name, state.rules) : 0} m</span>
             </button>
           ))}
@@ -360,9 +368,9 @@ function Summary({ title, history, prediction, width }) {
         <dt>Dry wells</dt>
         <dd>{dry.length ? dry.join(', ') : 'None'}</dd>
         <dt>Village money</dt>
-        <dd>{round(end.farmers.reduce((sum, f) => sum + f.money, 0))}</dd>
+        <dd>{balance(end.farmers.reduce((sum, f) => sum + f.money, 0))}</dd>
         <dt>Your money</dt>
-        <dd>{end.farmers[0].money}</dd>
+        <dd>{balance(end.farmers[0].money)}</dd>
         {prediction !== null && (
           <>
             <dt>Your guess</dt>
