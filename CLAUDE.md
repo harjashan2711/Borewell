@@ -22,7 +22,7 @@ Do not edit another person's files unless asked to.
 - Farmer 0 is always the player. A match ends when `isOver(state)` is true.
 - `playSeason(state, { crop, drill })` plays one season. `replay(moves, rules)` returns every state of a match.
 - Components only draw what they are given. State lives in `App.jsx`.
-- `Start` takes `onPlay`. `Result` takes `before`, `after`, `rules`, `onToggle`, `onReplay`.
+- `Start` takes `onPlay`. `Result` takes `before`, `after`, `prediction`, `rules`, `onToggle`, `onReplay`, `onNewMatch`. `before` and `after` are the state arrays from `replay`; `after` and `prediction` are `null` until the comparison.
 - Must work at 360 px wide and by keyboard.
 - Show "This is a simplified model, not a forecast" in the game.
 - No new packages without asking.
