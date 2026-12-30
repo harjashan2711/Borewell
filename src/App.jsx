@@ -18,6 +18,7 @@ import { playSeason, replay } from './bots.js'
 import {
   WARN_METRES,
   balance,
+  capitalise,
   cropDrop,
   explainSeason,
   gain,
@@ -285,7 +286,7 @@ function Season({ history, crop, drill, dispatch }) {
               aria-pressed={crop === name}
               onClick={() => dispatch({ type: 'pick', crop: name })}
             >
-              <strong>{name}</strong>
+              <strong>{capitalise(name)}</strong>
               <span>money {working ? gain(earnings(name, state.waterDepth, state.rules)) : 0}</span>
               <span>water {working ? cropDrop(name, state.rules) : 0} m</span>
             </button>

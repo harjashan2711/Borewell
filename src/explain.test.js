@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CANAL_RECHARGE, CROPS, MIN_DEPTH, NO_RULES, RECHARGE, createState, step } from './logic.js'
 import { replay } from './bots.js'
-import { balance, cropDrop, explainSeason, gain, round, skippedDrills } from './explain.js'
+import { balance, capitalise, cropDrop, explainSeason, gain, round, skippedDrills } from './explain.js'
 
 const ALL_RULES = { canal: true, lateSowing: true, cropSwitch: true }
 const all = (crop, drill = false) => Array(4).fill({ crop, drill })
@@ -100,4 +100,9 @@ test('money is shown as whole numbers, balances rounded down', () => {
   assert.equal(gain(61.75), 62)
   assert.equal(gain(90), 90)
   assert.equal(`${gain(-0.4)}`, '0') // no "-0" on screen
+})
+
+test('crop names start with a capital letter', () => {
+  assert.deepEqual(Object.keys(CROPS).map(capitalise), ['Paddy', 'Maize', 'Pulses'])
+  assert.equal(capitalise(''), '')
 })

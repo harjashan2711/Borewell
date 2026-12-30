@@ -19,6 +19,8 @@ export function cropDrop(crop, rules) {
   return round(CROPS[crop].drop * saving)
 }
 
+export const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1)
+
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four']
 
 function reasonFor({ farmers, change, canal, cutOff }, rules) {
