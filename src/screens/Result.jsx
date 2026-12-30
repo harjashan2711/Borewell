@@ -56,13 +56,17 @@ function Future({ title, detail, history, guess }) {
 const when = (at) => (at === 0 ? 'Start' : `Season ${at}`)
 
 /** Both futures play through their seasons together, then the answer is written on top. */
-function TwoFutures({ before, after, prediction, rules, onToggle, onNewMatch }) {
+function TwoFutures({ before, after, prediction, rules, onToggle, onAnswer, onNewMatch }) {
   const last = before.length - 1
   const [at, setAt] = useState(() => (prefersStill() ? last : 0))
   const [playing, setPlaying] = useState(() => !prefersStill())
   const running = playing && at < last
   const [seen, setSeen] = useState(prefersStill)
   if (at === last && !seen) setSeen(true)
+
+  useEffect(() => {
+    if (seen) onAnswer?.()
+  }, [seen, onAnswer])
 
   useEffect(() => {
     if (!running) return

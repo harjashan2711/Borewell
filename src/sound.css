@@ -1,0 +1,23 @@
+/* Sits over the picture of the village, below the heading, where nothing is written. */
+.sound-button {
+  position: absolute;
+  z-index: 5;
+  top: max(21vh, 118px);
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #3b2230;
+  background: #fff3d1;
+  border: 2px solid #3b2230;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.sound-button[aria-pressed='false'] { color: #a3182b; }
+.sound-button:focus-visible { outline: 3px solid #a3182b; outline-offset: 2px; }
+
+/* The comparison has no free space over its pictures, so the button goes beside the title. */
+.sound-button.is-corner { top: 8px; }
+.sound-button.is-corner + .bw-compare .bw-verdict { padding-right: 64px; }

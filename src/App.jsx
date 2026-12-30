@@ -1,10 +1,12 @@
-import { useMemo, useReducer } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { playSeason, replay } from './bots.js'
 import { GameScreen } from './components/index.js'
 import { NO_RULES, START_DEPTH, createState, isOver } from './logic.js'
 import { Predict } from './screens/Predict.jsx'
 import { Result } from './screens/Result.jsx'
 import { Start } from './screens/Start.jsx'
+import { SoundButton } from './SoundButton.jsx'
+import { SILENCE, musicMix, seasonCues, sound } from './sound.js'
 
 const initialGame = {
   phase: 'start', // start → season → result → rewind → predict → compare
@@ -67,46 +69,130 @@ function reducer(game, action) {
 
 function App() {
   const [game, dispatch] = useReducer(reducer, initialGame)
+  const [soundOn, setSoundOn] = useState(true)
+  const heardSeason = useRef(0) // the last season whose sounds were started
+  const answered = useRef(null) // the replay whose answer has been heard
   const { phase, history, moves, rules, prediction } = game
+  const state = history.at(-1)
   const compare = phase === 'compare'
   const after = useMemo(() => (compare ? replay(moves, rules) : null), [compare, moves, rules])
 
-  if (phase === 'start') return <Start onPlay={() => dispatch({ type: 'play' })} />
-  if (phase === 'season') {
-    return (
+  useEffect(() => {
+    sound.preload()
+    const onVisibility = () => sound.setHidden(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  const click = () => sound.play([{ name: 'click' }])
+
+  // Sounds start from the press that causes them, never from a render.
+  function start() {
+    heardSeason.current = 0
+    sound.play([{ name: 'start' }])
+    sound.music(musicMix(createState()), { delay: 1.6 })
+    dispatch({ type: 'play' })
+  }
+
+  function next(season) {
+    if (game.crop && season === state.season && season !== heardSeason.current) {
+      heardSeason.current = season
+      const later = playSeason(state, { crop: game.crop, drill: game.drill })
+      const cues = seasonCues(state, later)
+      sound.play(cues)
+      if (cues.some((cue) => cue.name === 'dry')) sound.musicStops(musicMix(later))
+      else sound.music(musicMix(later), { delay: 1 })
+    }
+    dispatch({ type: 'next', season })
+  }
+
+  function newMatch() {
+    click()
+    sound.music(SILENCE)
+    dispatch({ type: 'newMatch' })
+  }
+
+  // Called when the comparison has played through and its answer is on screen.
+  function answer() {
+    if (answered.current === after) return
+    answered.current = after
+    const end = after.at(-1)
+    if (end.farmers.some((f) => f.dry)) return
+    sound.play([{ name: 'survive' }])
+    sound.music({ base: 0.75, rhythm: 0.75, tune: 0.75, sad: 0 }, { delay: 2.4 })
+  }
+
+  let screen
+  if (phase === 'start') screen = <Start onPlay={start} />
+  else if (phase === 'season') {
+    screen = (
       <GameScreen
         history={history}
         crop={game.crop}
         drill={game.drill}
-        onCrop={(crop) => dispatch({ type: 'pick', crop })}
-        onDrill={() => dispatch({ type: 'drill' })}
-        onNext={(season) => dispatch({ type: 'next', season })}
-        onFinish={() => dispatch({ type: 'finish' })}
+        onCrop={(crop) => {
+          sound.play([{ name: 'crop' }])
+          dispatch({ type: 'pick', crop })
+        }}
+        onDrill={() => {
+          click()
+          dispatch({ type: 'drill' })
+        }}
+        onNext={next}
+        onFinish={() => {
+          click()
+          dispatch({ type: 'finish' })
+        }}
       />
     )
-  }
-  if (phase === 'predict') {
-    return (
+  } else if (phase === 'predict') {
+    screen = (
       <Predict
         history={history}
         guess={game.guess}
         prediction={prediction}
         rules={rules}
         onGuess={(depth) => dispatch({ type: 'guess', depth })}
-        onCompare={() => dispatch({ type: 'compare' })}
+        onCompare={() => {
+          click()
+          sound.music(musicMix(state))
+          dispatch({ type: 'compare' })
+        }}
+      />
+    )
+  } else {
+    screen = (
+      <Result
+        before={history}
+        after={after}
+        prediction={compare ? prediction : null}
+        rules={rules}
+        onToggle={(rule) => {
+          click()
+          dispatch({ type: 'toggle', rule })
+        }}
+        onReplay={() => {
+          click()
+          dispatch({ type: 'replay' })
+        }}
+        onAnswer={answer}
+        onNewMatch={newMatch}
       />
     )
   }
+
   return (
-    <Result
-      before={history}
-      after={after}
-      prediction={compare ? prediction : null}
-      rules={rules}
-      onToggle={(rule) => dispatch({ type: 'toggle', rule })}
-      onReplay={() => dispatch({ type: 'replay' })}
-      onNewMatch={() => dispatch({ type: 'newMatch' })}
-    />
+    <>
+      <SoundButton
+        on={soundOn}
+        corner={compare}
+        onToggle={() => {
+          sound.setOn(!soundOn)
+          setSoundOn(!soundOn)
+        }}
+      />
+      {screen}
+    </>
   )
 }
 

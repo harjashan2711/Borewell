@@ -8,7 +8,7 @@ Read `docs/DESIGN.md` before building or changing anything the player sees.
 
 ## Who owns which files
 
-- Harjashan: `src/logic.js`, `src/bots.js`, `src/logic.test.js`, `src/App.jsx`
+- Harjashan: `src/logic.js`, `src/bots.js`, `src/explain.js`, `src/labels.js`, `src/sound.js`, `src/SoundButton.jsx`, `src/sound.css`, their tests, `public/sounds/`, `src/App.jsx`
 - Ansh: `src/components/`, `src/styles.css`
 - Hiteshi: `src/screens/`, `src/data/states.json`, `src/text.js`
 
@@ -22,7 +22,8 @@ Do not edit another person's files unless asked to.
 - Farmer 0 is always the player. A match ends when `isOver(state)` is true.
 - `playSeason(state, { crop, drill })` plays one season. `replay(moves, rules)` returns every state of a match.
 - Components only draw what they are given. State lives in `App.jsx`.
-- `Start` takes `onPlay`. `Result` takes `before`, `after`, `prediction`, `rules`, `onToggle`, `onReplay`, `onNewMatch`. `before` and `after` are the state arrays from `replay`; `after` and `prediction` are `null` until the comparison.
+- `Start` takes `onPlay`. `Result` takes `before`, `after`, `prediction`, `rules`, `onToggle`, `onReplay`, `onAnswer`, `onNewMatch`. `before` and `after` are the state arrays from `replay`; `after` and `prediction` are `null` until the comparison.
+- Sounds start from the player's press in `App.jsx`. `onAnswer` is called when the comparison shows its answer. The game must work with audio blocked.
 - Must work at 360 px wide and by keyboard.
 - Show "This is a simplified model, not a forecast" in the game.
 - No new packages without asking.
