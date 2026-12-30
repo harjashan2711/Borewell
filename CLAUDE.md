@@ -4,6 +4,8 @@ Browser game for the HackMas hackathon. Four farmers share one aquifer for 10 se
 
 Stack: React + Vite, plain JavaScript and CSS, deployed by Vercel on every push to `main`. No AI model, no backend.
 
+Read `docs/DESIGN.md` before building or changing anything the player sees.
+
 ## Who owns which files
 
 - Harjashan: `src/logic.js`, `src/bots.js`, `src/logic.test.js`, `src/App.jsx`
