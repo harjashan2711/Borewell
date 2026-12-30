@@ -15,6 +15,7 @@ import {
   isOver,
 } from './logic.js'
 import { playSeason, replay } from './bots.js'
+import { placeGuessLabel, textBox } from './labels.js'
 import {
   WARN_METRES,
   balance,
@@ -44,6 +45,22 @@ function Picture({ history, guess = null, width = WIDTH }) {
   const wells = state.farmers
     .map((f) => `${f.name} ${f.wellDepth} metres${f.dry ? ', dry' : ''}`)
     .join('; ')
+
+  // Every label already on the picture, so "Guess" can stay clear of them.
+  const taken = state.farmers.flatMap((f, i) => {
+    const x = GUTTER + step * (i + 0.5)
+    const end = yOf(Math.min(f.wellDepth, DEEPEST))
+    const boxes = [
+      textBox(f.name, x, i % 2 ? 23 : 11),
+      textBox(`${f.wellDepth} m`, x, f.wellDepth > DEEPEST ? HEIGHT - 5 : end + 12),
+    ]
+    if (f.dry) boxes.push({ x0: x - 15, x1: x + 15, y0: end - 36, y1: end - 7 })
+    return boxes
+  })
+  const label =
+    guess === null
+      ? null
+      : placeGuessLabel({ lineY: yOf(guess), width, height: HEIGHT, gutter: GUTTER, avoid: taken })
 
   return (
     <svg
@@ -118,7 +135,7 @@ function Picture({ history, guess = null, width = WIDTH }) {
             strokeWidth="2"
             strokeDasharray="6 4"
           />
-          <text className="on-soil" x={width - 3} y={yOf(guess) - 5} textAnchor="end">
+          <text className="on-soil" x={label.x} y={label.y} textAnchor={label.anchor}>
             Guess
           </text>
         </g>
