@@ -565,6 +565,21 @@ body:has(.bw-stage) {
   .bw button.bw-primary { min-height: 50px; }
 }
 
+/* Phones: the season report always gets its full height, and the ground takes what is left */
+@media (max-width: 700px) {
+  .bw-stage { grid-template-rows: minmax(250px, 1fr) max-content max-content; min-height: 520px; }
+}
+/* Short phones, or a browser with its bars showing: Next season must stay on screen */
+@media (max-width: 700px) and (max-height: 620px) {
+  .bw .bw-step { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bw-controls { gap: 8px; }
+  .bw-picture svg { width: 32px; height: 32px; }
+  .bw-crop-water .bw-drops { display: none; }
+  .bw-decide { gap: 6px; padding-top: 14px; }
+  .bw-notices { gap: 6px; }
+  .bw-notice { min-height: 44px; padding-block: 2px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bw *,
   .bw *::before {

@@ -36,10 +36,16 @@ class Glide {
 
 export function createVillage(host, { compact = false, still = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ alpha: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  // Phones have small, dense screens: fewer pixels and a smaller shadow look the same there.
+  const phone = window.matchMedia('(pointer: coarse)').matches
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone ? 1.5 : 2))
   const print = createPrint(renderer)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
+  // Shadows are the slowest part, so they are redrawn only while something is changing.
+  renderer.shadowMap.autoUpdate = false
+  let shadowsFor = 0
+  const refreshShadows = () => { shadowsFor = 3 }
   host.append(renderer.domElement)
 
   const labels = document.createElement('div')
@@ -56,7 +62,7 @@ export function createVillage(host, { compact = false, still = false } = {}) {
   const camera = new THREE.PerspectiveCamera(13, 1, 20, 400)
   const sun = new THREE.DirectionalLight(SUN.good, 1.9)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.setScalar(phone ? 1024 : 2048)
   sun.shadow.normalBias = 0.04
   sun.shadow.radius = 3
   scene.add(sun, sun.target)
@@ -309,6 +315,7 @@ export function createVillage(host, { compact = false, still = false } = {}) {
       began: compact ? null : addLabel('bw-l-began'),
     }
     // After a resize, only the new objects jump into place; the water keeps moving.
+    refreshShadows()
     if (latest) apply(true, !rebuilt)
   }
 
@@ -386,6 +393,7 @@ export function createVillage(host, { compact = false, still = false } = {}) {
 
   // ---------- State ----------
   function apply(snap, everything = snap) {
+    refreshShadows()
     const { state, drillPending, past, guess } = latest
     const { waterDepth, rules } = state
     glide.water.to = waterDepth
@@ -567,6 +575,10 @@ export function createVillage(host, { compact = false, still = false } = {}) {
       w.began.style.opacity = gone > 2.6 ? 1 : 0
       place(w.began, -w.W / 2 + 0.12, y(START_DEPTH), FRONT + 0.2, narrow ? 'Start' : 'Water started here')
     }
+    if (shadowsFor > 0) {
+      shadowsFor -= dt
+      renderer.shadowMap.needsUpdate = true
+    }
     print.render(scene, camera)
   }
 
@@ -596,11 +608,13 @@ export function createVillage(host, { compact = false, still = false } = {}) {
   let before = performance.now()
   let slow = 0
   renderer.setAnimationLoop((now) => {
+    // Very fast screens (120 Hz) draw every second frame, which halves the work.
+    if (now - before < 10) return
     const dt = Math.min(0.05, Math.max(0, (now - before) / 1000))
     // On a struggling phone, draw fewer pixels rather than dropping frames.
-    slow = now - before > 42 ? slow + 1 : Math.max(0, slow - 1)
-    if (slow > 45 && renderer.getPixelRatio() > 1) {
-      renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.5))
+    slow = now - before > 24 ? slow + 1 : Math.max(0, slow - 1)
+    if (slow > 30 && renderer.getPixelRatio() > 1) {
+      renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.25))
       print.resize()
       slow = 0
     }

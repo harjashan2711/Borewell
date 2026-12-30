@@ -18,6 +18,10 @@
 .sound-button[aria-pressed='false'] { color: #a3182b; }
 .sound-button:focus-visible { outline: 3px solid #a3182b; outline-offset: 2px; }
 
+@media (max-width: 700px) {
+  .sound-button { top: max(21vh, 134px); }
+}
+
 /* The comparison has no free space over its pictures, so the button goes beside the title. */
 .sound-button.is-corner { top: 8px; }
 .sound-button.is-corner + .bw-compare .bw-verdict { padding-right: 64px; }
